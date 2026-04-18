@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>A Place You Return To</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <style>
+    body {
+      margin: 0;
+      font-family: "Inter", "Helvetica Neue", sans-serif;
+      background: #fde8ee;
+      color: #3a3a3a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+    }
+
+    .card {
+      background: #fff;
+      border-radius: 24px;
+      padding: 32px;
+      max-width: 520px;
+      width: 100%;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.08);
+      animation: fade 0.5s ease;
+    }
+
+    @keyframes fade {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    h1, h2 {
+      font-weight: 500;
+      margin-top: 0;
+    }
+
+    p {
+      line-height: 1.6;
+    }
+
+    .muted {
+      color: #777;
+      font-size: 0.9rem;
+    }
+
+    input, textarea {
+      width: 100%;
+      padding: 12px;
+      margin-top: 12px;
+      border-radius: 12px;
+      border: 1px solid #ddd;
+      font-family: inherit;
+      font-size: 1rem;
+    }
+
+    textarea {
+      height: 120px;
+      resize: none;
+    }
+
+    button {
+      width: 100%;
+      margin-top: 20px;
+      padding: 14px;
+      border-radius: 999px;
+      border: none;
+      background: #f5b7c4;
+      color: #1f1f1f;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: background 0.3s ease;
+    }
+
+    button:hover {
+      background: #f1a4b4;
+    }
+
+    .options {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 20px;
+    }
+
+    .option-btn {
+      border: 1px solid #f0cbd3;
+      background: #fff;
+      padding: 12px;
+      border-radius: 16px;
+      cursor: pointer;
+    }
+
+    .option-btn:hover {
+      background: #fde8ee;
+    }
+
+    .center {
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="app"></div>
+
+  <script>
+    const app = document.getElementById("app");
+
+    let step = 0;
+    let place = "";
+    let answers = [];
+    let reflectionText = "";
+
+    const questions = [
+      "What kind of place is it?",
+      "When you think about this place, what feeling appears first?",
+      "What did you expect the first time you went?",
+      "What keeps drawing you back?",
+      "How do you usually feel when you leave?",
+      "Is this place more about the moment or the long-term?",
+      "What part of yourself shows up there?",
+      "How would it feel if this place disappeared?",
+      "What does this place support in your life?",
+      "If this place were designed just for you, what would its intention be?"
+    ];
+
+    const options = [
+      ["Class", "Restaurant", "Campus space", "Something else"],
+      ["Comfort", "Belonging", "Motivation", "Curiosity"],
+      ["Learning", "Rest", "Connection", "Unsure"],
+      ["People", "Routine", "Feeling", "Growth"],
+      ["Calm", "Energized", "Thoughtful", "Grounded"],
+      ["The moment", "The future", "Both", "Unclear"],
+      ["Focused", "Open", "Safe", "Inspired"],
+      ["Loss", "Change", "Acceptance", "Searching"],
+      ["Identity", "Routine", "Connection", "Growth"],
+      ["Care", "Challenge", "Belonging", "Reflection"]
+    ];
+
+    function render(html) {
+      app.innerHTML = html;
+    }
+
+    function home() {
+      render(`
+        <div class="card">
+          <h1>A Place You Return To</h1>
+          <p class="muted">
+            Think of a class, restaurant, or place you keep returning to.
+            Hold it gently in your mind as you move through this experience.
+          </p>
+          <input placeholder="Name the place (optional)"
+                 oninput="place = this.value">
+          <button onclick="next()">Continue</button>
+        </div>
+      `);
+    }
+
+    function question() {
+      const q = questions[step - 1];
+      const opts = options[step - 1];
+
+      render(`
+        <div class="card">
+          <p class="muted">Question ${step} of 10</p>
+          <h2>${q}</h2>
+          <div class="options">
+            ${opts.map(o => `
+              <div class="option-btn" onclick="answer('${o}')">${o}</div>
+            `).join("")}
+          </div>
+        </div>
+      `);
+    }
+
+    function reflection() {
+      render(`
+        <div class="card">
+          <h2>Your Reflection</h2>
+          <p class="muted">
+            Why do you think you keep returning to this place?
+            How did this experience feel?
+          </p>
+          <textarea oninput="reflectionText = this.value"></textarea>
+          <button onclick="next()">See Reflection</button>
+        </div>
+      `);
+    }
+
+    function aiReflection() {
+      const themes = answers.slice(0, 4).join(", ");
+
+      render(`
+        <div class="card">
+          <h2>Reflection</h2>
+          <p>
+            You return to ${place || "this place"} because it quietly aligns with who you are
+            and who you are becoming. Themes like ${themes} suggest that this place offers
+            emotional grounding, not just function.
+          </p>
+          <p>
+            As you moved through this experience, the softness and pacing may have echoed
+            the comfort of returning—showing how intentional experiences shape meaning.
+          </p>
+          <button onclick="next()">Continue</button>
+        </div>
+      `);
+    }
+
+    function final() {
+      render(`
+        <div class="card center">
+          <h2>Carry This With You</h2>
+          <p>
+            Meaningful experiences are often quiet, repeated, and intentional.
+            Notice the places that invite you back—and how they make you feel.
+          </p>
+          <button onclick="restart()">Begin Again</button>
+        </div>
+      `);
+    }
+
+    function next() {
+      step++;
+      if (step === 0) home();
+      else if (step <= 10) question();
+      else if (step === 11) reflection();
+      else if (step === 12) aiReflection();
+      else final();
+    }
+
+    function answer(option) {
+      answers.push(option);
+      next();
+    }
+
+    function restart() {
+      step = 0;
+      place = "";
+      answers = [];
+      reflectionText = "";
+      home();
+    }
+
+    home();
+  </script>
+
+</body>
+</html>
